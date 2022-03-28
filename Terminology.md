@@ -6,7 +6,7 @@ Try to use the same terms for the same concepts consistently in code, UI, and do
 
 * **Mutation** - a general pattern of mutation we can apply, like "replace with ()". (Currently the code says "MutationOp" for this.)
 
-* **Mutant** - the result of applying a mutation at one particular site; the unit for testing. (Currently sometimes called a "Mutation" in the code.)
+* **Mutant** - the result of applying a mutation at one particular site; the unit for testing. 
 
 * **Phase** - check, build, run - one cargo command while running a scenario.
 
