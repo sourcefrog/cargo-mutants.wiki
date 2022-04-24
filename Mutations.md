@@ -7,6 +7,10 @@ This doc is not yet complete.
 Functions called `new`, and implementations of `Default` are skipped
 because it seems like there is often no other good way to create an instance.
 
+Functions whose body is empty (aside from comments) are also skipped, because we
+don't have any way to change either their return value (unit) or their side
+effects (nothing).
+
 ## Generated mutations
 
 (See `src/mutate.rs` and `src/visit.rs` for the code that generates mutations.)
