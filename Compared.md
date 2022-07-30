@@ -12,3 +12,28 @@ Fuzz testing is generally used to tell you that your program will crash/hang/spi
 Fuzz testing (e.g. with [cargo-fuzz](https://github.com/rust-fuzz/cargo-fuzz) for Rust) requires that you have an interface to “run the code on this blob of bytes”, e.g. “parse this blob of bytes as an MP3 file”. Mutation testing doesn’t make any assumptions about the structure and doesn’t need you to write a harness: you can just run it on any existing crate with hermetic tests.
 
 Fuzz testing is necessarily sampling-based because there are astronomically many possible input files once you get beyond a couple of bytes of input: `256 << n_bytes`. Mutation testing can in principle test every mutation it can generate. (Although for large crates that might be a large number, it’s still probably only in the thousands-millions, not astronomical.)
+
+# cargo-mutants vs Mutagen
+
+There's an existing Rust mutation testing tool called
+[Mutagen](https://github.com/llogiq/mutagen).
+
+Some differences are:
+
+- Mutagen requires changes to the source tree, and for functions to be mutated
+  to be marked with an attribute. cargo-mutants can work with any unmodified
+  tree.
+
+- Mutagen needs a nightly compiler. cargo-mutants can be built with any recent
+  stable (or nightly) compiler and can be used with very old compilers.
+
+- Mutagen builds the tree only once; cargo-mutants does an incremental build for
+  each mutation.
+
+  On the up side building for each mutation gives cargo-mutants the freedom to
+  try mutations it's not sure will compile.
+
+  Typically the incremental builds are relatively cheap compared to the time to
+  run the tests.
+
+Please let me know anything else that should be added or corrected.
