@@ -99,10 +99,32 @@ Conclusions:
 
 # apollo-rs
 
-<https://github.com/apollographql/apollo-rs>
+2022-08-06 <https://github.com/apollographql/apollo-rs>
 
 The repo is a workspace with no root package, and cargo-mutants doesn't support that yet.
 
 Conclusions:
 
 * Test all packages within a workspace <https://github.com/sourcefrog/cargo-mutants/issues/45>.
+
+# tar-rs
+
+<https://github.com/alexcrichton/tar-rs>
+
+2022-08-06, cargo-mutants v0.2.10-pre, `tar-rs 0.4.14-146-gf4f439c`
+
+A nice fast test suite that takes about 2s on my laptop. Seems like it should be hermetic and well tested. Finds 281 mutants.
+
+```
+Freshen source tree ... ok in 2.877s
+Copy source and build products to scratch directory ... 83 MB in 0.099s
+Unmutated baseline ... ok in 2.024s
+Auto-set test timeout to 20.0s
+Found 281 mutants to test
+281 mutants tested in 9:26: 234 caught, 47 unviable
+```
+
+Conclusions:
+
+* Everything was caught! An outstanding result.
+* We could perhaps test this from CI on either cargo-mutants or tar-rs.
