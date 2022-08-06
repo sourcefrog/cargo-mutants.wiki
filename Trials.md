@@ -44,6 +44,28 @@ I see this has been apparently abandoned and forked to <https://github.com/jneem
 
 It finds 830 mutants and on my laptop is predicting it'll take three hours to try them all. But it does seem to be proceeding and finding some gaps. Some look like they might be real test coverage gaps.
 
+Partial output: <https://gist.github.com/sourcefrog/5475f9695e4a42e97c19551d1d79f42b>
+
+```
+; nice cargo mutants -d ~/src/imbl
+Freshen source tree ... ok in 14.316s
+Copy source and build products to scratch directory ... 559 MB in 0.489s
+Unmutated baseline ... ok in 15.745s
+Auto-set test timeout to 78.5s
+Found 836 mutants to test
+src/vector/mod.rs:1904: replace <impl Sum for Vector<A>>::sum -> Self with Default::default() ... NOT CAUGHT in 22.992s
+src/hash/set.rs:939: replace <impl From for HashSet<A, S>>::from -> Self with Default::default() ... NOT CAUGHT in 17.512s
+src/ord/set.rs:113: replace <impl BTreeValue for Value<A>>::ptr_eq -> bool with true ... NOT CAUGHT in 17.951s
+src/ord/map.rs:1220: replace OrdMap<K, V>::symmetric_difference_with -> Self with Default::default() ... NOT CAUGHT in 18.657s
+src/hash/map.rs:1834: replace <impl Iterator for IterMut<'a, K, V>>::next -> Option<Self::Item> with Default::default() ... NOT CAUGHT in 18.366s
+src/ord/set.rs:272: replace OrdSet<A>::ptr_eq -> bool with false ... NOT CAUGHT in 21.529s
+src/ord/set.rs:487: replace OrdSet<A>::insert -> Option<A> with Default::default() ... TIMEOUT in 84.335s
+src/tests/mod.rs:5: replace code_fmt -> String with "".into() ... NOT CAUGHT in 20.769s
+src/hash/set.rs:796: replace <impl Debug for HashSet<A, S>>::fmt -> Result<(), Error> with Ok(Default::default()) ... NOT CAUGHT in 17.620s
+interrupted
+Error: interrupted
+```
+
 Conclusions:
 
 * Let it finish running (on a bigger machine) and investigate whether any are true test coverage gaps.
