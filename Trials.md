@@ -34,13 +34,14 @@ Conclusions:
 * An option to pass arguments to `cargo build` as well as `cargo test` <https://github.com/sourcefrog/cargo-mutants/issues/59>.
 * Perhaps specific handlin of `--all-features` etc <https://github.com/sourcefrog/cargo-mutants/issues/60>.
 
-# im-rs and imbl
+# imbl
 
-2022-08-05, <https://github.com/bodil/im-rs>, using cargo-mutants 0.2.10-pre.
+2022-08-05, <https://github.com/jneem/imbl>  using cargo-mutants 0.2.10-pre.
+Testing `v2.0.0-1-g8756e76`, 8756e765d8f76688da333b751db14287ae862c20.
+
+I was going to test <<https://github.com/bodil/im-rs> but it seems that has been abandoned and forked as `imbl`, so I'll do `imbl` instead.
 
 Seems like it should be hermetic, and it has no workspace, so 🤞.
-
-I see this has been apparently abandoned and forked to <https://github.com/jneem/imbl> so perhaps that's really the thing to test.
 
 It finds 830 mutants and on my laptop is predicting it'll take three hours to try them all. But it does seem to be proceeding and finding some gaps. Some look like they might be real test coverage gaps.
 
@@ -64,9 +65,44 @@ src/tests/mod.rs:5: replace code_fmt -> String with "".into() ... NOT CAUGHT in 
 src/hash/set.rs:796: replace <impl Debug for HashSet<A, S>>::fmt -> Result<(), Error> with Ok(Default::default()) ... NOT CAUGHT in 17.620s
 interrupted
 Error: interrupted
+
+Freshen source tree ... ok in 0.033s
+Copy source and build products to scratch directory ... 559 MB in 0.448s
+Unmutated baseline ... ok in 15.631s
+Auto-set test timeout to 77.9s
+Found 836 mutants to test
+src/hash/map.rs:116: replace <impl HashValue for (K, V)>::ptr_eq -> bool with true ... NOT CAUGHT in 18.191s
+src/hash/set.rs:919: replace <impl From for HashSet<OA, SB>>::from -> Self with Default::default() ... NOT CAUGHT in 18.720s
+src/vector/mod.rs:1941: replace <impl Extend for Vector<A>>::extend with () ... NOT CAUGHT in 20.633s
+src/hash/set.rs:534: replace HashSet<A, S>::unions -> Self with Default::default() ... NOT CAUGHT in 20.982s
+src/ord/set.rs:1145: replace <impl From for OrdSet<A>>::from -> Self with Default::default() ... NOT CAUGHT in 19.004s
+src/vector/mod.rs:706: replace Vector<A>::dot -> std::io::Result<()> with Ok(Default::default()) ... NOT CAUGHT in 21.798s
+src/hash/map.rs:221: replace HashMap<K, V, S>::ptr_eq -> bool with true ... NOT CAUGHT in 21.155s
+src/hash/map.rs:2036: replace <impl From for HashMap<K, V, S>>::from -> Self with Default::default() ... NOT CAUGHT in 18.540s
+src/ord/set.rs:152: replace <impl BTreeValue for Value<A>>::search_value -> Result<usize, usize> with Ok(Default::default()) ... NOT CAUGHT in 21.170s
+src/nodes/rrb.rs:405: replace Node<A>::size -> usize with Default::default() ... NOT CAUGHT in 19.158s
+src/vector/mod.rs:1842: replace <impl PartialEq for Vector<A>>::eq::cmp_chunk -> bool with false ... NOT CAUGHT in 20.426s
+src/ord/map.rs:1815: replace <impl Extend for OrdMap<K, V>>::extend with () ... NOT CAUGHT in 21.744s
+src/vector/rayon.rs:74: replace <impl IndexedParallelIterator for ParIter<'a, A>>::len -> usize with Default::default() ... NOT CAUGHT in 20.734s
+src/ord/set.rs:972: replace <impl Iterator for Iter<'a, A>>::size_hint -> (usize, Option<usize>) with Default::default() ... NOT CAUGHT in 17.709s
+src/ord/map.rs:1481: replace OrdMap<K, V>::without_max -> (Option<V>, Self) with Default::default() ... NOT CAUGHT in 22.209s
+src/ser.rs:49: replace <impl Visitor for SeqVisitor<'de, S, A>>::expecting -> fmt::Result with Ok(Default::default()) ... NOT CAUGHT in 20.054s
+interrupted
+Error: interrupted
 ```
 
 Conclusions:
 
-* Let it finish running (on a bigger machine) and investigate whether any are true test coverage gaps.
+* Let it finish running (on a bigger machine)
+* Look in detail at some more of the missed mutations and see if they really seem to be coverage gaps. Report here and maybe offer the report to the maintainers.
 * The experiments often end up using only a single core, so this is another case where running multiple mutants in parallel would be useful <https://github.com/sourcefrog/cargo-mutants/issues/39>.
+
+# apollo-rs
+
+<https://github.com/apollographql/apollo-rs>
+
+The repo is a workspace with no root package, and cargo-mutants doesn't support that yet.
+
+Conclusions:
+
+* Test all packages within a workspace <https://github.com/sourcefrog/cargo-mutants/issues/45>.
