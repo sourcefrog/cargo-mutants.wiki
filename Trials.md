@@ -15,7 +15,7 @@ Just adding `#[mutants::skip]` into the Windows modules would make it succeed on
 Conclusions:
 
 * Add an `--exclude` file option which could be used to skip whichever modules don't apply on the platform running the test. <https://github.com/sourcefrog/cargo-mutants/issues/58>
-* Auto-interpretation of `cfg` would be good though might also be complicated. #50
+* Auto-interpretation of `cfg` would be good though might also be complicated.  <https://github.com/sourcefrog/cargo-mutants/issues/50>
 
 # time
 
@@ -31,5 +31,20 @@ In any case there's a general issue about supporting crates with features: peopl
 
 Conclusions:
 
-* An option to pass arguments to `cargo build` as well as `cargo test` (#59).
-* Perhaps specific handlin of `--all-features` etc (#60).
+* An option to pass arguments to `cargo build` as well as `cargo test` <https://github.com/sourcefrog/cargo-mutants/issues/59>.
+* Perhaps specific handlin of `--all-features` etc <https://github.com/sourcefrog/cargo-mutants/issues/60>.
+
+# im-rs and imbl
+
+2022-08-05, <https://github.com/bodil/im-rs>, using cargo-mutants 0.2.10-pre.
+
+Seems like it should be hermetic, and it has no workspace, so 🤞.
+
+I see this has been apparently abandoned and forked to <https://github.com/jneem/imbl> so perhaps that's really the thing to test.
+
+It finds 830 mutants and on my laptop is predicting it'll take three hours to try them all. But it does seem to be proceeding and finding some gaps. Some look like they might be real test coverage gaps.
+
+Conclusions:
+
+* Let it finish running (on a bigger machine) and investigate whether any are true test coverage gaps.
+* The experiments often end up using only a single core, so this is another case where running multiple mutants in parallel would be useful <https://github.com/sourcefrog/cargo-mutants/issues/39>.
