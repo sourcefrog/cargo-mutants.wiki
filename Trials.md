@@ -34,6 +34,29 @@ Conclusions:
 * An option to pass arguments to `cargo build` as well as `cargo test` <https://github.com/sourcefrog/cargo-mutants/issues/59>.
 * Perhaps specific handlin of `--all-features` etc <https://github.com/sourcefrog/cargo-mutants/issues/60>.
 
+## 2022-08-07
+
+With `cargo mutants -C --all-features`, it works, finding 678 mutants, some of which seem to be missed in interesting ways.
+
+```
+; cargo r --release mutants -d ~/src/time  -C --all-features
+    Finished release [optimized] target(s) in 0.07s
+     Running `target/release/cargo-mutants mutants -d /home/mbp/src/time -C --all-features`
+Freshen source tree ... ok in 0.051s
+Copy source and build products to scratch directory ... 1380 MB in 2.176s
+Unmutated baseline ... ok in 28.726s
+Auto-set test timeout to 143.5s
+Found 678 mutants to test
+src/parsing/parsed.rs:392: replace Parsed::set_leap_second_allowed with () ... NOT CAUGHT in 19.561s
+src/sys/local_offset_at/unix.rs:48: replace tm_to_offset -> Option<UtcOffset> with Default::default() ... NOT CAUGHT in 19.102s
+src/duration.rs:45: replace <impl Debug for Duration>::fmt -> fmt::Result with Ok(Default::default()) ... NOT CAUGHT in 18.326s
+src/sys/local_offset_at/windows.rs:57: replace filetime_to_secs -> i64 with Default::default() ... NOT CAUGHT in 17.548s
+src/sys/local_offset_at/windows.rs:79: replace local_offset_at -> Option<UtcOffset> with Default::default() ... NOT CAUGHT in 12.859s
+src/error/invalid_variant.rs:11: replace <impl Display for InvalidVariant>::fmt -> fmt::Result with Ok(Default::default()) ... NOT CAUGHT in 17.885s
+interrupted
+Error: interrupted
+```
+
 # imbl
 
 2022-08-05, <https://github.com/jneem/imbl>  using cargo-mutants 0.2.10-pre.
@@ -463,3 +486,5 @@ ERROR:  use --all-features
 ```
 
 So we need to pass those options.
+
+2022-08-07: With the recent addition of `--cargo-arg` we can pass those two options and then it does build and start testing mutants. It finds 2327 mutants, and they take a while to test, so it will take a while. A fair fraction seem uncaught.
