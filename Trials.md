@@ -1,4 +1,4 @@
-# fs_at
+# fs\_at
 
 2022-08-05, <https://github.com/rbtcollins/fs_at> `21a7b61c9dbdfdf890fc7d556e04d9150fc3aaf9` using cargo-mutants 0.2.10-pre.
 
@@ -488,3 +488,35 @@ ERROR:  use --all-features
 So we need to pass those options.
 
 2022-08-07: With the recent addition of `--cargo-arg` we can pass those two options and then it does build and start testing mutants. It finds 2327 mutants, and they take a while to test, so it will take a while. A fair fraction seem uncaught.
+
+# papermario-solver
+
+<https://github.com/kupiakos/papermario-solver>
+
+cargo-mutants 0.2.11, 2022-08-20
+
+This crate is an example of a Rust/TypeScript WASM web app.
+
+On the first attempt cargo-mutants generated no mutants, and `--list-files` showed that it didn't even see any source files.
+
+This turned out to be because this crate, as seems to be typical for WASM crates, has a `cdylib` not a `lib` or `bin` target, and cargo-mutants didn't previously consider them candidates for mutation. I fixed that in <https://github.com/sourcefrog/cargo-mutants/issues/78>.
+
+With this fixed, it finds that no mutants are caught, which is honestly fine because this is a toy or game. But, it's interesting that this code does have what look like doctests, in <https://github.com/kupiakos/papermario-solver/blob/e9667dcfe7e595cfc5687d6f59ae2805dfd80819/src/solver.rs#L114-L125>.
+
+It turns out that tests aren't run in `cdylib` either, but that can be fixed by marking the target as both a `cdylib` and a `lib`:
+
+```diff
+diff --git a/Cargo.toml b/Cargo.toml
+index 47c71d0..9020bfe 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -9,7 +9,7 @@ readme = "README.md"
+ edition = "2018"
+ 
+ [lib]
+-crate-type = ["cdylib"]
++crate-type = ["cdylib", "lib"]
+ path = "src/solver.rs"
+```
+
+With that inserted, it turns out the doctest fails when run, because it's calling private functions, and doctests are linked into separate binaries that can only access the library's public API. Again, this is fine because the code fragment in the docstring is really meant more as documentation than as a test. But it is nice that cargo-mutants helped highlight that the apparent test was silently "broken" (to the extent that it looks like a test.)
