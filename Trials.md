@@ -1,4 +1,44 @@
-# fs\_at
+# cargo-mutants
+
+Can we get cargo-mutants itself clean?
+
+## 2022-09-11 
+
+There are a few failures:
+
+```
+src/cargo.rs:138: replace terminate_child -> Result<()> with Ok(Default::default()) ... TIMEOUT in 2.7s build + 44.4s test
+src/cargo.rs:162: replace terminate_child -> Result<()> with Ok(Default::default()) ... NOT CAUGHT in 2.0s build + 8.5s test
+src/cargo.rs:176: replace setpgid_on_unix -> PopenConfig with Default::default() ... TIMEOUT in 2.1s build + 44.4s test
+src/cargo.rs:184: replace setpgid_on_unix -> PopenConfig with Default::default() ... NOT CAUGHT in 2.2s build + 8.5s test
+src/interrupt.rs:14: replace install_handler with () ... NOT CAUGHT in 2.6s build + 8.2s test
+src/interrupt.rs:20: replace check_interrupted -> Result<()> with Ok(Default::default()) ... NOT CAUGHT in 2.1s build + 8.4s test
+src/lab.rs:141: replace minimum_test_timeout -> Result<Duration> with Ok(Default::default()) ... NOT CAUGHT in 2.4s build + 8.7s test
+src/log_file.rs:73: replace last_line -> Result<String> with Ok(Default::default()) ... NOT CAUGHT in 2.2s build + 8.5s test
+src/options.rs:67: replace Options::has_test_timeout -> bool with false ... NOT CAUGHT in 2.0s build + 23.6s test
+src/options.rs:71: replace Options::set_test_timeout with () ... NOT CAUGHT in 1.9s build + 8.2s test
+src/outcome.rs:219: replace ScenarioOutcome::check_or_build_failed -> bool with false ... NOT CAUGHT in 2.1s build + 8.2s test
+src/source.rs:222: replace should_mutate_target -> bool with true ... NOT CAUGHT in 2.0s build + 8.2s test
+src/visit.rs:269: replace attr_is_mutants_skip::list_is_mutants_skip -> bool with true ... NOT CAUGHT in 2.3s build + 8.5s test
+tests/cli.rs:1130: replace check_text_list_output with () ... NOT CAUGHT in 2.0s build + 8.4s test
+tests/cli.rs:41: replace <impl CommandInstaExt for std::process::Command>::assert_insta with () ... NOT CAUGHT in 2.1s build + 8.1s test
+167 mutants tested in 17:06: 13 missed, 117 caught, 35 unviable, 2 timeouts
+```
+
+There was a bug that non-test functions in `tests/` were being mutated, which is not helpful. That's now fixed and will be released soon.
+
+The failures about `terminate_child` and `setpgid_on_unix` partly show that cargo-mutants does not yet have a good concept of mutating functions only on some platforms that can test them. <https://github.com/sourcefrog/cargo-mutants/issues/50>. For now I just made the Windows `setpgid_on_unix` skip, since it does nothing anyhow. The other one may be harder.
+
+The timeouts on `terminate_child` seem to show a real shortcoming in the tests: if cargo-mutants hangs, the tests will hang as well. `assert_fs` has a handy 
+[`timeout`](https://docs.rs/assert_cmd/latest/assert_cmd/cmd/struct.Command.html#method.timeout) method we could use...
+
+I debugged this by manually inserting a similar bug into the source and then trying to get the tests to fail as expected.
+
+There were some missed mutants around `set_test_timeout` and `has_test_timeout`. I decided these were really indicators that this code could be better-factored: these low-value methods aren't adding much value but also we shouldn't mutate the `Options` structure. I refactored to remove them and to explicitly pass a `test_timeout` argument to some functions. This ends up with a net deletion of code.
+
+I realized that some tests were falsely passing because my environment had `INSTA_UPDATE=always` for <https://insta.rs>, meaning that any tests that depend only on Insta snapshots would pass! Not good. With that fixed, the `build_globset` and probably other failures will go away.
+
+# `fs\_at`
 
 2022-08-05, <https://github.com/rbtcollins/fs_at> `21a7b61c9dbdfdf890fc7d556e04d9150fc3aaf9` using cargo-mutants 0.2.10-pre.
 
