@@ -2,7 +2,9 @@ Try to use the same terms for the same concepts consistently in code, UI, and do
 
 (However, the current code is not yet 100% consistent with this.)
 
-* **Source tree** - The original, unmodified tree from which it's run
+* **Source tree** - The original, unmodified tree: either the working directory where `cargo mutants` is run, or the argument to `-d`.
+
+* **Build dir** - A copy of the source with mutations applied.
 
 * **Mutation** - a general pattern of mutation we can apply, like "replace with ()". (Currently the code says "MutationOp" for this.)
 
