@@ -2,7 +2,7 @@ The requirements for when to draw ANSI colors are a bit complicated.
 
 Coloring is related to, but different from, drawing progress bars: in CI we typically do want colors but not progress bars.
 
-Colors apply to `tracing` output, progress bar content, and stdout listing of mutants and results.
+Colors apply to `tracing` output, progress bar content, and stdout listing of mutants and results, including outcome codes and syntax highlighting in mutant names.
 
 ## Logic
 
