@@ -1,3 +1,5 @@
+This was implemented in https://github.com/sourcefrog/cargo-mutants/pull/263 and https://github.com/sourcefrog/cargo-mutants/issues/178.
+
 The requirements for when to draw ANSI colors are a bit complicated.
 
 Coloring is related to, but different from, drawing progress bars: in CI we typically do want colors but not progress bars.
@@ -19,7 +21,7 @@ If colors are neither forced on or off then:
 
 The environment variables probably should be removed when running CLI tests so that the test results aren't affected by whatever happens to be in the environment where they're run.
 
-Perhaps there should be an `Options::colors_enabled` that checks the environment etc. 
+It's not uncommon that stderr is a tty and stdout is redirected, and so is not. So, we independently detect whether each of them is a tty, so that you can redirect json to a file but still potentially see progress bars on stderr.
 
 ## References
 
