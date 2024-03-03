@@ -42,6 +42,13 @@ There are two missed functions in `interrupts.rs`, both to do with how cargo-mut
 
 `check_interrupted` is more complex; if it returns false then the program will never notice that it was interrupted: a classic case of a mutation that causes a hang. For now I've just marked it `mutants::skip`. This category could actually be specifically handled with an attribute that means: this function may cause a hang. This could normally be skipped, but we could also try the mutation and check that it is either caught or times out.
 
+
+## 2024-03-03
+
+https://github.com/sourcefrog/cargo-mutants/blob/939fbfaadd29a8aa8e0e36b7432dc1c84fe51533/src/lab.rs#L222-L248
+
+It complains that the `==` in line 246 isn't caught... and on closer inspection, this condition to exit the loop early is entirely redundant, because when `options.check_only` then the only phase is to check! Nice!
+
 # `fs\_at`
 
 2022-08-05, <https://github.com/rbtcollins/fs_at> `21a7b61c9dbdfdf890fc7d556e04d9150fc3aaf9` using cargo-mutants 0.2.10-pre.
@@ -564,3 +571,4 @@ index 47c71d0..9020bfe 100644
 ```
 
 With that inserted, it turns out the doctest fails when run, because it's calling private functions, and doctests are linked into separate binaries that can only access the library's public API. Again, this is fine because the code fragment in the docstring is really meant more as documentation than as a test. But it is nice that cargo-mutants helped highlight that the apparent test was silently "broken" (to the extent that it looks like a test.)
+
